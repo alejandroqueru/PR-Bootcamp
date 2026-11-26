@@ -4,7 +4,10 @@ use soroban_sdk::{
     vec, Address, Env, Vec,
 };
 
-use crate::{distribution::TOTAL_BPS, Error, Member, PropinaJusta, PropinaJustaClient};
+use crate::{
+    distribution::{MAX_MEMBERS, TOTAL_BPS},
+    Error, Member, PropinaJusta, PropinaJustaClient,
+};
 
 struct Restaurante {
     env: Env,
@@ -175,4 +178,35 @@ fn rechaza_un_trabajador_repetido() {
         r.bote.try_set_distribution(&repetido),
         Err(Ok(Error::DuplicateMember))
     );
+}
+
+#[test]
+fn acepta_hasta_el_maximo_de_trabajadores_y_rechaza_uno_mas() {
+    let r = Restaurante::sin_reparto();
+    let reparto_de = |cantidad: u32| {
+        let mut members = Vec::new(&r.env);
+        for _ in 0..cantidad {
+            members.push_back(miembro(&Address::generate(&r.env), TOTAL_BPS / cantidad));
+        }
+        members
+    };
+
+    assert_eq!(
+        r.bote.try_set_distribution(&reparto_de(MAX_MEMBERS)),
+        Ok(Ok(()))
+    );
+
+    assert_eq!(
+        r.bote.try_set_distribution(&reparto_de(MAX_MEMBERS + 1)),
+        Err(Ok(Error::TooManyMembers))
+    );
+}
+
+#[test]
+fn un_reparto_invalido_no_borra_el_anterior() {
+    let r = Restaurante::nuevo();
+
+    let _ = r.bote.try_set_distribution(&Vec::new(&r.env));
+
+    assert_eq!(r.bote.distribution(), r.reparto_base());
 }
