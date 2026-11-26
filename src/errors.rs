@@ -6,4 +6,6 @@ use soroban_sdk::contracterror;
 pub enum Error {
     InvalidAmount = 1,
     DistributionNotSet = 2,
+    EmptyDistribution = 3,
+    TooManyMembers = 4,
 }
