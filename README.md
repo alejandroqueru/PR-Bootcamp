@@ -110,3 +110,30 @@ Los porcentajes se expresan en **basis points**, porque los contratos no tienen 
 | `tip_received` | `from` | `amount` |
 | `tip_credited` | `member` | `amount` |
 | `withdrawn` | `member` | `amount` |
+
+### Estructura del código
+
+Una responsabilidad por archivo, como en la clase de módulos:
+
+```
+src/
+├── lib.rs           ← declara los módulos y qué se expone
+├── contract.rs      ← #[contract] y las funciones públicas
+├── distribution.rs  ← reglas del reparto (funciones puras: validar y dividir)
+├── storage.rs       ← DataKey, lectura/escritura y TTL
+├── types.rs         ← Member
+├── errors.rs        ← #[contracterror]
+├── events.rs        ← #[contractevent]
+└── tests.rs         ← 37 tests
+```
+
+| Concepto de clase | Dónde se usa |
+|---|---|
+| `__constructor` | Admin y token. |
+| `#[contracttype]` + `DataKey` | `Member`, y claves privadas en `storage.rs`. |
+| Storage + TTL | `instance` para la configuración y `persistent` para los saldos (se renuevan a unos 30 días). |
+| `require_auth()` | Admin en `set_distribution`, cliente en `tip`, trabajador en `withdraw`. |
+| Errores | `Result<_, Error>` en todas las funciones que pueden fallar. |
+| Eventos | Historial auditable. |
+| Cross-contract calls | `token::TokenClient::transfer` para mover las propinas. |
+| Basis points | Porcentajes sin decimales. |
