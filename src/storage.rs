@@ -91,9 +91,17 @@ pub(crate) mod test_access {
     use super::*;
     use soroban_sdk::testutils::storage::Persistent as _;
 
+    pub fn balance_ttl(env: &Env, member: &Address) -> u32 {
+        env.storage()
+            .persistent()
+            .get_ttl(&DataKey::Balance(member.clone()))
+    }
+
     pub fn has_balance_entry(env: &Env, member: &Address) -> bool {
         env.storage()
             .persistent()
             .has(&DataKey::Balance(member.clone()))
     }
+
+    pub const EXPECTED_TTL: u32 = TTL_EXTEND_TO;
 }

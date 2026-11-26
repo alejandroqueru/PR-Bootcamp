@@ -442,6 +442,18 @@ fn nadie_puede_retirar_en_nombre_de_un_trabajador() {
 }
 
 #[test]
+fn los_saldos_quedan_vivos_unos_30_dias() {
+    let r = Restaurante::nuevo();
+
+    r.bote.tip(&r.cliente, &100);
+
+    let ttl = r.env.as_contract(&r.bote.address, || {
+        test_access::balance_ttl(&r.env, &r.salonera)
+    });
+    assert_eq!(ttl, test_access::EXPECTED_TTL);
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
