@@ -1,4 +1,4 @@
-use soroban_sdk::Vec;
+use soroban_sdk::{Env, Vec};
 
 use crate::{errors::Error, types::Member};
 
@@ -31,6 +31,19 @@ pub fn validate(members: &Vec<Member>) -> Result<(), Error> {
         return Err(Error::InvalidTotalShares);
     }
     Ok(())
+}
+
+pub fn split(env: &Env, members: &Vec<Member>, amount: i128) -> Result<Vec<i128>, Error> {
+    let mut shares = Vec::new(env);
+
+    for member in members.iter() {
+        let share = amount
+            .checked_mul(member.share_bps as i128)
+            .ok_or(Error::Overflow)?
+            / TOTAL_BPS as i128;
+        shares.push_back(share);
+    }
+    Ok(shares)
 }
 
 fn appears_before(members: &Vec<Member>, index: u32, member: &Member) -> bool {

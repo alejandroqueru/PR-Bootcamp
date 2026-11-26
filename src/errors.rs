@@ -11,4 +11,5 @@ pub enum Error {
     InvalidShare = 5,
     InvalidTotalShares = 6,
     DuplicateMember = 7,
+    Overflow = 9,
 }
