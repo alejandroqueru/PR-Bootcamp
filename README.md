@@ -151,7 +151,7 @@ src/
 |---|---|---|
 | 1 | Importar explícitamente, nunca `soroban_sdk::*` | Cada archivo importa solo lo que usa, por ejemplo `use soroban_sdk::{contract, contractimpl, token::TokenClient, Address, Env, Vec};`. |
 | 2 | Todas las claves del storage en un `DataKey` | `Admin`, `Token`, `Distribution`, `TotalTipped` y `Balance(Address)` están en un único enum privado de `storage.rs`. |
-| 3 | Elegir bien el tipo de storage y renovar su TTL | `instance` guarda la configuración y se renueva en el constructor y en cada escritura. `persistent` guarda los saldos y se renueva cada vez que se leen o escriben. Los saldos en 0 se borran. |
+| 3 | Elegir bien el tipo de storage y renovar su TTL | `instance` guarda la configuración y se renueva en el constructor y en cada escritura. `persistent` guarda los saldos y se renueva una sola vez cada vez que el saldo cambia (al acreditar una propina). Leer no renueva, porque las consultas se simulan y no guardan nada en la red. Los saldos en 0 se borran. |
 | 4 | `require_auth()` de quien pierde algo | Firma el cliente en `tip` (pierde su dinero), el trabajador en `withdraw` (se vacía su saldo) y el admin en `set_distribution` (cambia lo que reciben los demás). |
 | 5 | Leer el storage con `unwrap_or`, nunca `unwrap()` | Lo opcional usa `unwrap_or(0)`. Lo obligatorio usa `ok_or(Error::NotInitialized)`. No hay ningún `unwrap()` ni `expect()` en el código. |
 | 6 | Probar con `cargo test` y después en testnet | Pasan 38 tests, y después se corrió el flujo completo en testnet (ver la sección de abajo). |
@@ -300,7 +300,7 @@ Las 38 pruebas de [`src/tests.rs`](src/tests.rs), agrupadas por lo que el contra
 - ✅ El admin no tiene saldo que retirar: el dinero de las propinas no es suyo.
 - ✅ Nadie puede retirar en nombre de un trabajador.
 - ✅ El constructor deja la configuración viva unos 30 días.
-- ✅ Los saldos quedan vivos unos 30 días y se renuevan con cada uso.
+- ✅ Los saldos quedan vivos unos 30 días y se renuevan cada vez que cambian.
 
 **Eventos**
 

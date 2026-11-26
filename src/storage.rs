@@ -66,13 +66,10 @@ pub fn get_total_tipped(env: &Env) -> i128 {
 }
 
 pub fn get_balance(env: &Env, member: &Address) -> i128 {
-    let key = DataKey::Balance(member.clone());
-    let storage = env.storage().persistent();
-    let balance = storage.get(&key).unwrap_or(0);
-    if balance > 0 {
-        storage.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
-    }
-    balance
+    env.storage()
+        .persistent()
+        .get(&DataKey::Balance(member.clone()))
+        .unwrap_or(0)
 }
 
 pub fn set_balance(env: &Env, member: &Address, balance: i128) {
