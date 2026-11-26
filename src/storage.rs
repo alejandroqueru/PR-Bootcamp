@@ -12,6 +12,7 @@ enum DataKey {
     Admin,
     Token,
     Distribution,
+    Balance(Address),
 }
 
 pub fn extend_instance_ttl(env: &Env) {
@@ -50,4 +51,21 @@ pub fn set_distribution(env: &Env, members: &Vec<Member>) {
 
 pub fn get_distribution(env: &Env) -> Option<Vec<Member>> {
     env.storage().instance().get(&DataKey::Distribution)
+}
+
+pub fn get_balance(env: &Env, member: &Address) -> i128 {
+    let key = DataKey::Balance(member.clone());
+    let storage = env.storage().persistent();
+    let balance = storage.get(&key).unwrap_or(0);
+    if balance > 0 {
+        storage.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+    }
+    balance
+}
+
+pub fn set_balance(env: &Env, member: &Address, balance: i128) {
+    let key = DataKey::Balance(member.clone());
+    let storage = env.storage().persistent();
+    storage.set(&key, &balance);
+    storage.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
 }
