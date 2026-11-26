@@ -1,4 +1,4 @@
-use soroban_sdk::{contract, contractimpl, token, Address, Env, Vec};
+use soroban_sdk::{contract, contractimpl, token::TokenClient, Address, Env, Vec};
 
 use crate::{
     distribution,
@@ -90,8 +90,8 @@ impl PropinaJusta {
     }
 }
 
-fn token_client(env: &Env) -> Result<token::TokenClient<'_>, Error> {
-    Ok(token::TokenClient::new(env, &storage::get_token(env)?))
+fn token_client(env: &Env) -> Result<TokenClient<'_>, Error> {
+    Ok(TokenClient::new(env, &storage::get_token(env)?))
 }
 
 fn credit(env: &Env, member: &Address, amount: i128) -> Result<(), Error> {
