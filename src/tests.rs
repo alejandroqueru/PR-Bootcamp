@@ -7,7 +7,7 @@ use soroban_sdk::{
 };
 
 use crate::{
-    distribution::{MAX_MEMBERS, TOTAL_BPS},
+    distribution::{self, MAX_MEMBERS, TOTAL_BPS},
     events::DistributionUpdated,
     Error, Member, PropinaJusta, PropinaJustaClient,
 };
@@ -227,4 +227,12 @@ fn definir_el_reparto_publica_un_evento() {
         }
         .to_xdr(&r.env, &r.bote.address)]
     );
+}
+
+#[test]
+fn validate_acepta_un_solo_trabajador_con_100_por_ciento() {
+    let env = Env::default();
+    let reparto = vec![&env, miembro(&Address::generate(&env), TOTAL_BPS)];
+
+    assert_eq!(distribution::validate(&reparto), Ok(()));
 }
