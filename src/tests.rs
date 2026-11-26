@@ -420,6 +420,28 @@ fn retirar_borra_la_entrada_del_storage() {
 }
 
 #[test]
+fn el_admin_no_tiene_saldo_que_retirar() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+
+    assert_eq!(
+        r.bote.try_withdraw(&r.admin),
+        Err(Ok(Error::NothingToWithdraw))
+    );
+    assert_eq!(r.saldo_del_contrato(), 100);
+}
+
+#[test]
+#[should_panic]
+fn nadie_puede_retirar_en_nombre_de_un_trabajador() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+    r.env.mock_auths(&[]);
+
+    r.bote.withdraw(&r.salonera);
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
