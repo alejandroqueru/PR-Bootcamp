@@ -348,6 +348,43 @@ fn cambiar_el_reparto_no_toca_lo_ya_acreditado() {
 }
 
 #[test]
+fn el_trabajador_retira_su_saldo() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+
+    let retirado = r.bote.withdraw(&r.salonera);
+
+    assert_eq!(retirado, 50);
+    assert_eq!(r.saldo_en_wallet(&r.salonera), 50);
+    assert_eq!(r.bote.balance(&r.salonera), 0);
+    assert_eq!(r.saldo_del_contrato(), 50);
+}
+
+#[test]
+fn no_se_puede_retirar_dos_veces() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+    r.bote.withdraw(&r.salonera);
+
+    assert_eq!(
+        r.bote.try_withdraw(&r.salonera),
+        Err(Ok(Error::NothingToWithdraw))
+    );
+    assert_eq!(r.saldo_en_wallet(&r.salonera), 50);
+}
+
+#[test]
+fn quien_nunca_recibio_propinas_no_puede_retirar() {
+    let r = Restaurante::nuevo();
+    let desconocido = Address::generate(&r.env);
+
+    assert_eq!(
+        r.bote.try_withdraw(&desconocido),
+        Err(Ok(Error::NothingToWithdraw))
+    );
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
