@@ -255,3 +255,12 @@ Las 37 pruebas de [`src/tests.rs`](src/tests.rs), agrupadas por lo que el contra
 
 - ✅ `split` divide exacto, maneja la propina mínima y detecta desbordes.
 - ✅ `validate` acepta un solo trabajador con 100 %.
+
+---
+
+## Limitaciones (y está bien, es una práctica)
+
+- **El admin decide el reparto.** No puede tocar lo ya acreditado, pero sí podría cambiar los porcentajes de las propinas futuras. Lo compensa que cada cambio queda público en un evento. Una mejora sería que los trabajadores tengan que aprobar los cambios.
+- **No maneja colones.** Usa XLM o USDC. En la vida real haría falta una rampa con SINPE.
+- **El contrato no sabe quién atendió a quién.** Reparte el bote del negocio, no la propina de una mesa específica. Una versión 2 podría permitir propinas directas a un trabajador.
+- **Máximo 20 trabajadores por bote**, para que el costo de cada propina sea bajo y predecible. Un negocio más grande puede tener un bote por área.
