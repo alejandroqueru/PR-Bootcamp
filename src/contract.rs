@@ -23,6 +23,10 @@ impl PropinaJusta {
         Ok(())
     }
 
+    pub fn distribution(env: Env) -> Vec<Member> {
+        storage::get_distribution(&env).unwrap_or_else(|| Vec::new(&env))
+    }
+
     pub fn admin(env: Env) -> Address {
         storage::get_admin(&env)
     }
