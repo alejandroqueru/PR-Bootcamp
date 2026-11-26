@@ -3,7 +3,7 @@ use soroban_sdk::{contract, contractimpl, token, Address, Env, Vec};
 use crate::{
     distribution,
     errors::Error,
-    events::{DistributionUpdated, TipCredited, TipReceived},
+    events::{DistributionUpdated, TipCredited, TipReceived, Withdrawn},
     storage,
     types::Member,
 };
@@ -51,6 +51,22 @@ impl PropinaJusta {
 
         TipReceived { from, amount }.publish(&env);
         Ok(())
+    }
+
+    pub fn withdraw(env: Env, member: Address) -> Result<i128, Error> {
+        member.require_auth();
+
+        let amount = storage::get_balance(&env, &member);
+        if amount == 0 {
+            return Err(Error::NothingToWithdraw);
+        }
+
+        storage::set_balance(&env, &member, 0);
+        token_client(&env).transfer(&env.current_contract_address(), &member, &amount);
+        storage::extend_instance_ttl(&env);
+
+        Withdrawn { member, amount }.publish(&env);
+        Ok(amount)
     }
 
     pub fn balance(env: Env, member: Address) -> i128 {
