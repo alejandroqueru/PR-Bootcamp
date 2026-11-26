@@ -53,8 +53,16 @@ impl PropinaJusta {
         Ok(())
     }
 
+    pub fn balance(env: Env, member: Address) -> i128 {
+        storage::get_balance(&env, &member)
+    }
+
     pub fn distribution(env: Env) -> Vec<Member> {
         storage::get_distribution(&env).unwrap_or_else(|| Vec::new(&env))
+    }
+
+    pub fn total_tipped(env: Env) -> i128 {
+        storage::get_total_tipped(&env)
     }
 
     pub fn admin(env: Env) -> Address {
