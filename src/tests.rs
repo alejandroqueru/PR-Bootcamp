@@ -529,9 +529,9 @@ fn split_divide_exacto_cuando_no_hay_redondeo() {
         miembro(&Address::generate(&env), 2_500),
     ];
 
-    let partes = distribution::split(&env, &reparto, 1_000).unwrap();
+    let partes = distribution::split(&env, &reparto, 1_000);
 
-    assert_eq!(partes, vec![&env, 750, 250]);
+    assert_eq!(partes, Ok(vec![&env, 750, 250]));
 }
 
 #[test]
@@ -543,9 +543,9 @@ fn split_de_una_propina_minima_se_la_da_al_primero() {
         miembro(&Address::generate(&env), 5_000),
     ];
 
-    let partes = distribution::split(&env, &reparto, 1).unwrap();
+    let partes = distribution::split(&env, &reparto, 1);
 
-    assert_eq!(partes, vec![&env, 1, 0]);
+    assert_eq!(partes, Ok(vec![&env, 1, 0]));
 }
 
 #[test]
