@@ -145,6 +145,17 @@ src/
 | Cross-contract calls | `token::TokenClient::transfer` para mover las propinas. |
 | Basis points | Porcentajes sin decimales. |
 
+### Buenas prácticas aplicadas
+
+| # | Práctica | Cómo se cumple |
+|---|---|---|
+| 1 | Importar explícitamente, nunca `soroban_sdk::*` | Cada archivo importa solo lo que usa, por ejemplo `use soroban_sdk::{contract, contractimpl, token::TokenClient, Address, Env, Vec};`. |
+| 2 | Todas las claves del storage en un `DataKey` | `Admin`, `Token`, `Distribution`, `TotalTipped` y `Balance(Address)` están en un único enum privado de `storage.rs`. |
+| 3 | Elegir bien el tipo de storage y renovar su TTL | `instance` guarda la configuración y se renueva en el constructor y en cada escritura. `persistent` guarda los saldos y se renueva cada vez que se leen o escriben. Los saldos en 0 se borran. |
+| 4 | `require_auth()` de quien pierde algo | Firma el cliente en `tip` (pierde su dinero), el trabajador en `withdraw` (se vacía su saldo) y el admin en `set_distribution` (cambia lo que reciben los demás). |
+| 5 | Leer el storage con `unwrap_or`, nunca `unwrap()` | Lo opcional usa `unwrap_or(0)`. Lo obligatorio usa `ok_or(Error::NotInitialized)`. No hay ningún `unwrap()` ni `expect()` en el código. |
+| 6 | Probar con `cargo test` y después en testnet | Pasan 38 tests, y después se corrió el flujo completo en testnet (ver la sección de abajo). |
+
 ---
 
 ## Cómo correrlo
