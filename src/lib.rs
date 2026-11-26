@@ -1,6 +1,7 @@
 #![no_std]
 
 mod contract;
+mod distribution;
 mod errors;
 mod storage;
 mod types;
