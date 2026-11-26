@@ -21,3 +21,10 @@ Un contrato inteligente en Stellar que funciona como un **bote de propinas trans
 | 3 | **El pago se atrasa o "se pierde".** El dinero queda en la caja o en la cuenta del negocio hasta que alguien decide repartirlo. | Trabajador |
 | 4 | **El turista no anda colones** y no tiene forma de dejarle la propina directamente a quien lo atendió. | Cliente y trabajador |
 | 5 | **El dueño honesto no puede demostrar que lo es.** Aunque reparta bien, no tiene cómo probarlo y siempre queda la sospecha. | Negocio |
+
+## Por qué elegí este problema
+
+- **Es muy tico.** El 10 % de servicio y la propina son parte del día a día del turismo y la gastronomía en Costa Rica.
+- **Es pequeño y concreto:** un monto, unos porcentajes y unas personas.
+- **El problema de fondo es la custodia del dinero:** quien lo tiene decide. Un contrato elimina a ese intermediario. La plata la guarda un código que nadie puede cambiar a escondidas.
+- **Escala a otros países.** Las propinas existen en todo el mundo, y con stablecoins en Stellar un turista puede dejar propina en USDC desde cualquier país, con comisiones mínimas.
