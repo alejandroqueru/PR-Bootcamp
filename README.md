@@ -62,3 +62,51 @@ Un contrato inteligente en Stellar que funciona como un **bote de propinas trans
 | 5. El dueño no puede probar que es honesto | El contrato **no tiene ninguna función** para que el admin saque dinero. |
 
 ---
+
+## Cómo funciona el contrato
+
+### Funciones
+
+| Función | Quién firma | Qué hace |
+|---|---|---|
+| `__constructor(admin, token)` | — | Guarda el negocio y el token de las propinas. |
+| `set_distribution(members)` | Admin | Reemplaza el reparto completo. Solo afecta propinas futuras. |
+| `tip(from, amount)` | Cliente | Transfiere `amount` al contrato y lo acredita según el reparto. |
+| `withdraw(member)` | Trabajador | Le transfiere todo su saldo. Devuelve el monto retirado. |
+| `balance(member)` | — | Saldo pendiente de un trabajador. |
+| `distribution()` | — | Reparto actual. |
+| `total_tipped()` | — | Total histórico de propinas. |
+| `admin()` / `token()` | — | Configuración. |
+
+Los porcentajes se expresan en **basis points**, porque los contratos no tienen decimales: `10 000 = 100 %` y `2 500 = 25 %`.
+
+### Reglas
+
+- El reparto tiene que **sumar exactamente 100 %**, tener entre 1 y 20 trabajadores, nadie puede tener 0 % y nadie puede repetirse.
+- El reparto se reemplaza **completo y de una vez**, para que nunca existan porcentajes a medias.
+- Cambiar el reparto **no toca lo ya acreditado**. Si sacan a alguien, igual puede retirar lo suyo.
+- Al redondear, lo que sobra (unas pocas unidades mínimas) va al primer trabajador de la lista. **La suma de las partes siempre es igual a la propina:** no se pierde nada ni se queda nada en el contrato.
+- `withdraw` pone el saldo en 0 **antes** de transferir (*checks → effects → interactions*), así que no se puede retirar dos veces.
+
+### Errores
+
+| Código | Error | Cuándo pasa |
+|---|---|---|
+| 1 | `InvalidAmount` | La propina es 0 o negativa. |
+| 2 | `DistributionNotSet` | Se intenta dar propina antes de definir el reparto. |
+| 3 | `EmptyDistribution` | El reparto no tiene trabajadores. |
+| 4 | `TooManyMembers` | Hay más de 20 trabajadores. |
+| 5 | `InvalidShare` | Alguien tiene 0 %. |
+| 6 | `InvalidTotalShares` | Los porcentajes no suman 100 %. |
+| 7 | `DuplicateMember` | Alguien aparece dos veces. |
+| 8 | `NothingToWithdraw` | No hay saldo para retirar. |
+| 9 | `Overflow` | Un cálculo se desbordó. |
+
+### Eventos
+
+| Evento | Topics | Data |
+|---|---|---|
+| `distribution_updated` | — | `members` |
+| `tip_received` | `from` | `amount` |
+| `tip_credited` | `member` | `amount` |
+| `withdrawn` | `member` | `amount` |
