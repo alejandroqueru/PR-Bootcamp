@@ -137,3 +137,66 @@ src/
 | Eventos | Historial auditable. |
 | Cross-contract calls | `token::TokenClient::transfer` para mover las propinas. |
 | Basis points | Porcentajes sin decimales. |
+
+---
+
+## Cómo correrlo
+
+Necesitás el entorno de la clase: Rust, el target `wasm32v1-none` y Stellar CLI.
+
+### Tests
+
+```bash
+cargo test
+```
+
+### Compilar
+
+```bash
+stellar contract build
+# → target/wasm32v1-none/release/propina_justa.wasm
+```
+
+### Desplegar y probar en testnet
+
+Con XLM de prueba como token de las propinas:
+
+```bash
+# 1. identidades con XLM de prueba
+stellar keys generate negocio   --network testnet --fund
+stellar keys generate cliente   --network testnet --fund
+stellar keys generate salonera  --network testnet --fund
+stellar keys generate cocinero  --network testnet --fund
+
+# 2. dirección del contrato de XLM en testnet
+XLM=$(stellar contract id asset --asset native --network testnet)
+
+# 3. desplegar (lo que va después de -- es para el constructor)
+stellar contract deploy --wasm target/wasm32v1-none/release/propina_justa.wasm \
+  --source negocio --network testnet -- --admin negocio --token $XLM
+```
+
+El último comando devuelve la dirección `C…` del contrato:
+
+```bash
+BOTE=C...   # la dirección que devolvió el deploy
+
+# 4. el negocio define el reparto: salonera 70 %, cocinero 30 %
+stellar contract invoke --id $BOTE --source negocio --network testnet -- \
+  set_distribution --members "[
+    {\"address\":\"$(stellar keys address salonera)\",\"share_bps\":7000},
+    {\"address\":\"$(stellar keys address cocinero)\",\"share_bps\":3000}
+  ]"
+
+# 5. el cliente deja 1 XLM de propina (1 XLM = 10 000 000 stroops)
+stellar contract invoke --id $BOTE --source cliente --network testnet -- \
+  tip --from cliente --amount 10000000
+
+# 6. ver el saldo de la salonera: 7000000
+stellar contract invoke --id $BOTE --source cliente --network testnet -- \
+  balance --member salonera
+
+# 7. la salonera retira
+stellar contract invoke --id $BOTE --source salonera --network testnet -- \
+  withdraw --member salonera
+```
