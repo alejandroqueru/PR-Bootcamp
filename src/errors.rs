@@ -8,4 +8,5 @@ pub enum Error {
     DistributionNotSet = 2,
     EmptyDistribution = 3,
     TooManyMembers = 4,
+    InvalidShare = 5,
 }

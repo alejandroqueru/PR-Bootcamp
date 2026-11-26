@@ -13,5 +13,11 @@ pub fn validate(members: &Vec<Member>) -> Result<(), Error> {
     if members.len() > MAX_MEMBERS {
         return Err(Error::TooManyMembers);
     }
+
+    for member in members.iter() {
+        if member.share_bps == 0 {
+            return Err(Error::InvalidShare);
+        }
+    }
     Ok(())
 }
