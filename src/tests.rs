@@ -334,6 +334,20 @@ fn la_propina_requiere_la_firma_del_cliente() {
 }
 
 #[test]
+fn cambiar_el_reparto_no_toca_lo_ya_acreditado() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+
+    r.bote
+        .set_distribution(&vec![&r.env, miembro(&r.salonera, TOTAL_BPS)]);
+    r.bote.tip(&r.cliente, &100);
+
+    assert_eq!(r.bote.balance(&r.salonera), 50 + 100);
+    assert_eq!(r.bote.balance(&r.cocinero), 30);
+    assert_eq!(r.bote.balance(&r.bartender), 20);
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
