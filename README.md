@@ -1,9 +1,12 @@
+> 🌐 **Sitio en vivo: [propina-justa-rho.vercel.app](https://propina-justa-rho.vercel.app)**
+
 # Propina Justa 🇨🇷
 
 Un contrato inteligente en Stellar que funciona como un **bote de propinas transparente**. El cliente deja la propina, el contrato la reparte en el momento según porcentajes públicos y cada trabajador la retira cuando quiere. **Nadie más puede tocar ese dinero, ni siquiera el dueño del negocio.**
 
 | | |
 |---|---|
+| **Sitio** | [propina-justa-rho.vercel.app](https://propina-justa-rho.vercel.app) |
 | **Red** | Stellar Testnet |
 | **Contrato** | [`CBQGKWLBNYAGV2UILPPTI3ADE7N2E7BIXA33OTVFGIZRGKLNZYA6RQ5A`](https://stellar.expert/explorer/testnet/contract/CBQGKWLBNYAGV2UILPPTI3ADE7N2E7BIXA33OTVFGIZRGKLNZYA6RQ5A) |
 | **Token de las propinas** | XLM nativo (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`) |
@@ -254,6 +257,18 @@ stellar contract invoke --id $BOTE --source visitante --network testnet -- total
 ```
 
 Para probar todo el flujo, incluidos el reparto y los retiros, desplegá tu propia copia con los pasos 1 a 7.
+
+---
+
+## Frontend
+
+La página [propina-justa-rho.vercel.app](https://propina-justa-rho.vercel.app) está en la carpeta [`frontend/`](frontend), hecha con Next.js, Tailwind y Motion. Lee el contrato en vivo y usa la wallet [Freighter](https://www.freighter.app/) (en Testnet) para dejar propinas y retirar.
+
+```bash
+cd frontend
+npm install
+npm run dev   # http://localhost:3000
+```
 
 ---
 
