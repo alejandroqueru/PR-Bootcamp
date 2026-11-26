@@ -11,4 +11,12 @@ impl PropinaJusta {
         storage::set_admin(&env, &admin);
         storage::set_token(&env, &token);
     }
+
+    pub fn admin(env: Env) -> Address {
+        storage::get_admin(&env)
+    }
+
+    pub fn token(env: Env) -> Address {
+        storage::get_token(&env)
+    }
 }
