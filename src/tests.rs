@@ -385,6 +385,27 @@ fn quien_nunca_recibio_propinas_no_puede_retirar() {
 }
 
 #[test]
+fn un_trabajador_sacado_del_reparto_igual_puede_retirar() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+    r.bote
+        .set_distribution(&vec![&r.env, miembro(&r.salonera, TOTAL_BPS)]);
+
+    assert_eq!(r.bote.withdraw(&r.bartender), 20);
+    assert_eq!(r.saldo_en_wallet(&r.bartender), 20);
+}
+
+#[test]
+fn el_retiro_requiere_la_firma_del_trabajador() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+
+    r.bote.withdraw(&r.salonera);
+
+    assert_eq!(r.env.auths()[0].0, r.salonera);
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
