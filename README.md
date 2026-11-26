@@ -224,6 +224,26 @@ En ese contrato se corrieron los pasos 4 a 7 de arriba:
 - Un retiro del negocio también falla con `Error(Contract, #8)`.
 - Una propina repartida entre 20 trabajadores (el máximo) también entra en los límites de una transacción.
 
+#### Probar el contrato desplegado sin desplegar nada
+
+Cualquiera puede consultar el contrato y dejar propinas con su propia identidad. Cambiar el reparto o retirar no se puede: eso solo lo hacen el negocio y cada trabajador con su firma.
+
+```bash
+BOTE=CBQGKWLBNYAGV2UILPPTI3ADE7N2E7BIXA33OTVFGIZRGKLNZYA6RQ5A
+stellar keys generate visitante --network testnet --fund
+
+# ver el reparto y el total de propinas
+stellar contract invoke --id $BOTE --source visitante --network testnet -- distribution
+stellar contract invoke --id $BOTE --source visitante --network testnet -- total_tipped
+
+# dejar 0,5 XLM de propina y ver que el total sube
+stellar contract invoke --id $BOTE --source visitante --network testnet -- \
+  tip --from visitante --amount 5000000
+stellar contract invoke --id $BOTE --source visitante --network testnet -- total_tipped
+```
+
+Para probar todo el flujo, incluidos el reparto y los retiros, desplegá tu propia copia con los pasos 1 a 7.
+
 ---
 
 ## Pruebas
