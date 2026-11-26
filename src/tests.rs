@@ -66,6 +66,14 @@ impl Restaurante {
             miembro(&self.bartender, 2_000),
         ]
     }
+
+    fn saldo_en_wallet(&self, quien: &Address) -> i128 {
+        self.token.balance(quien)
+    }
+
+    fn saldo_del_contrato(&self) -> i128 {
+        self.token.balance(&self.bote.address)
+    }
 }
 
 fn miembro(address: &Address, share_bps: u32) -> Member {
@@ -214,6 +222,27 @@ fn un_reparto_invalido_no_borra_el_anterior() {
     let _ = r.bote.try_set_distribution(&Vec::new(&r.env));
 
     assert_eq!(r.bote.distribution(), r.reparto_base());
+}
+
+#[test]
+fn una_propina_se_reparte_segun_los_porcentajes() {
+    let r = Restaurante::nuevo();
+
+    r.bote.tip(&r.cliente, &100);
+
+    assert_eq!(r.bote.balance(&r.salonera), 50);
+    assert_eq!(r.bote.balance(&r.cocinero), 30);
+    assert_eq!(r.bote.balance(&r.bartender), 20);
+}
+
+#[test]
+fn el_dinero_pasa_del_cliente_al_contrato() {
+    let r = Restaurante::nuevo();
+
+    r.bote.tip(&r.cliente, &100);
+
+    assert_eq!(r.saldo_en_wallet(&r.cliente), SALDO_INICIAL_CLIENTE - 100);
+    assert_eq!(r.saldo_del_contrato(), 100);
 }
 
 #[test]
