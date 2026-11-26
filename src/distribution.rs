@@ -48,7 +48,7 @@ pub fn split(env: &Env, members: &Vec<Member>, amount: i128) -> Result<Vec<i128>
 
     let remainder = amount - assigned;
     if remainder > 0 {
-        let first = shares.get_unchecked(0);
+        let first = shares.get(0).unwrap_or(0);
         shares.set(0, first + remainder);
     }
     Ok(shares)
