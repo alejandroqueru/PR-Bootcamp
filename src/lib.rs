@@ -3,6 +3,7 @@
 mod contract;
 mod distribution;
 mod errors;
+mod events;
 mod storage;
 mod types;
 
