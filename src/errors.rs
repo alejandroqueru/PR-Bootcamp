@@ -9,4 +9,5 @@ pub enum Error {
     EmptyDistribution = 3,
     TooManyMembers = 4,
     InvalidShare = 5,
+    InvalidTotalShares = 6,
 }

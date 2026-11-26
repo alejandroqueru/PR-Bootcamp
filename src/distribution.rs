@@ -14,10 +14,18 @@ pub fn validate(members: &Vec<Member>) -> Result<(), Error> {
         return Err(Error::TooManyMembers);
     }
 
+    let mut total_bps: u32 = 0;
     for member in members.iter() {
         if member.share_bps == 0 {
             return Err(Error::InvalidShare);
         }
+        total_bps = total_bps
+            .checked_add(member.share_bps)
+            .ok_or(Error::InvalidTotalShares)?;
+    }
+
+    if total_bps != TOTAL_BPS {
+        return Err(Error::InvalidTotalShares);
     }
     Ok(())
 }
