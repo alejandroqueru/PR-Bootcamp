@@ -200,3 +200,58 @@ stellar contract invoke --id $BOTE --source cliente --network testnet -- \
 stellar contract invoke --id $BOTE --source salonera --network testnet -- \
   withdraw --member salonera
 ```
+
+---
+
+## Pruebas
+
+Las 37 pruebas de [`src/tests.rs`](src/tests.rs), agrupadas por lo que el contrato promete:
+
+**Configuración**
+
+- ✅ El constructor guarda el admin y el token.
+- ✅ El admin define el reparto, y hace falta su firma.
+- ✅ Sin la firma del admin, nadie cambia el reparto.
+- ✅ Un reparto nuevo reemplaza al anterior.
+
+**Validación del reparto**
+
+- ✅ Rechaza un reparto vacío, porcentajes que no suman 100 % (ni 90 % ni 110 %), trabajadores con 0 % y trabajadores repetidos.
+- ✅ Acepta 20 trabajadores y rechaza 21.
+- ✅ Un reparto inválido no borra el anterior.
+
+**Propinas**
+
+- ✅ Una propina de 100 se reparte en 50 / 30 / 20.
+- ✅ El dinero pasa del cliente al contrato.
+- ✅ Varias propinas se acumulan y `total_tipped` las suma.
+- ✅ El sobrante por redondeo va al primer trabajador.
+- ✅ **Nunca se pierde ni sobra dinero:** la suma de los saldos es igual al total de propinas y al saldo del contrato.
+- ✅ Rechaza propinas de 0 o negativas, y propinas sin reparto definido.
+- ✅ Un cliente no puede dar más de lo que tiene.
+- ✅ La propina requiere la firma del cliente.
+- ✅ Cambiar el reparto no toca lo ya acreditado.
+
+**Retiros**
+
+- ✅ El trabajador retira su saldo y recibe los tokens.
+- ✅ No se puede retirar dos veces.
+- ✅ Quien nunca recibió propinas no puede retirar.
+- ✅ Un trabajador sacado del reparto igual puede retirar lo suyo.
+- ✅ El retiro requiere la firma del trabajador.
+- ✅ Retirar borra la entrada del storage (no se paga renta por saldos en 0).
+
+**Seguridad**
+
+- ✅ El admin no tiene saldo que retirar: el dinero de las propinas no es suyo.
+- ✅ Nadie puede retirar en nombre de un trabajador.
+- ✅ Los saldos quedan vivos unos 30 días y se renuevan con cada uso.
+
+**Eventos**
+
+- ✅ Definir el reparto, dar propina y retirar publican los eventos correctos.
+
+**Unidad (**`distribution.rs`**)**
+
+- ✅ `split` divide exacto, maneja la propina mínima y detecta desbordes.
+- ✅ `validate` acepta un solo trabajador con 100 %.
