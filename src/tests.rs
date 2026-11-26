@@ -292,6 +292,39 @@ fn nunca_se_pierde_ni_sobra_dinero() {
 }
 
 #[test]
+fn rechaza_propinas_de_0_o_negativas() {
+    let r = Restaurante::nuevo();
+
+    assert_eq!(
+        r.bote.try_tip(&r.cliente, &0),
+        Err(Ok(Error::InvalidAmount))
+    );
+    assert_eq!(
+        r.bote.try_tip(&r.cliente, &-5),
+        Err(Ok(Error::InvalidAmount))
+    );
+}
+
+#[test]
+fn no_se_puede_dar_propina_sin_reparto_definido() {
+    let r = Restaurante::sin_reparto();
+
+    assert_eq!(
+        r.bote.try_tip(&r.cliente, &100),
+        Err(Ok(Error::DistributionNotSet))
+    );
+    assert_eq!(r.saldo_en_wallet(&r.cliente), SALDO_INICIAL_CLIENTE);
+}
+
+#[test]
+#[should_panic]
+fn el_cliente_no_puede_dar_mas_de_lo_que_tiene() {
+    let r = Restaurante::nuevo();
+
+    r.bote.tip(&r.cliente, &(SALDO_INICIAL_CLIENTE + 1));
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
