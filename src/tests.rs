@@ -8,7 +8,7 @@ use soroban_sdk::{
 
 use crate::{
     distribution::{self, MAX_MEMBERS, TOTAL_BPS},
-    events::{DistributionUpdated, TipCredited, TipReceived},
+    events::{DistributionUpdated, TipCredited, TipReceived, Withdrawn},
     storage::test_access,
     Error, Member, PropinaJusta, PropinaJustaClient,
 };
@@ -499,6 +499,24 @@ fn una_propina_publica_lo_que_se_acredito_a_cada_uno() {
             }
             .to_xdr(&r.env, id),
         ]
+    );
+}
+
+#[test]
+fn un_retiro_publica_un_evento() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+
+    r.bote.withdraw(&r.salonera);
+
+    let id = &r.bote.address;
+    assert_eq!(
+        r.env.events().all().filter_by_contract(id),
+        std::vec![Withdrawn {
+            member: r.salonera.clone(),
+            amount: 50
+        }
+        .to_xdr(&r.env, id)]
     );
 }
 
