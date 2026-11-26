@@ -28,3 +28,37 @@ Un contrato inteligente en Stellar que funciona como un **bote de propinas trans
 - **Es pequeño y concreto:** un monto, unos porcentajes y unas personas.
 - **El problema de fondo es la custodia del dinero:** quien lo tiene decide. Un contrato elimina a ese intermediario. La plata la guarda un código que nadie puede cambiar a escondidas.
 - **Escala a otros países.** Las propinas existen en todo el mundo, y con stablecoins en Stellar un turista puede dejar propina en USDC desde cualquier país, con comisiones mínimas.
+
+## La solución
+
+```
+  Cliente                 Contrato "Propina Justa"                Trabajadores
+ ─────────               ────────────────────────────            ──────────────
+                          Reparto público:
+                            salonera  50 %
+  tip(100) ───────────►     cocinero  30 %   ──── saldo ────►  salonera  50
+                            bartender 20 %                      cocinero  30
+                                                                bartender 20
+                                                                   │
+                                                        withdraw() │ (solo cada uno,
+                                                                   ▼  con su firma)
+                                                               su wallet
+```
+
+1. El **negocio** (admin) despliega el contrato y define el reparto: quién recibe y qué porcentaje.
+2. El **cliente** llama a `tip`. El dinero va directo al contrato, no al negocio.
+3. El contrato **acredita en ese momento** a cada trabajador su parte.
+4. Cada **trabajador** llama a `withdraw` cuando quiere y recibe su saldo en su wallet.
+5. Todo queda registrado en **eventos** que cualquiera puede consultar.
+
+### Cómo ataca cada pain point
+
+| Pain point | Qué hace el contrato |
+|---|---|
+| 1. No se sabe cuánto entró | `total_tipped` y el evento `tip_received` muestran cada propina. |
+| 2. Reparto opaco | El reparto es público (`distribution`) y cada cambio publica un evento `distribution_updated`. |
+| 3. Pago atrasado | La parte de cada uno se acredita en el mismo instante de la propina. |
+| 4. El turista no anda colones | Paga con el token configurado (USDC o XLM) desde cualquier wallet. |
+| 5. El dueño no puede probar que es honesto | El contrato **no tiene ninguna función** para que el admin saque dinero. |
+
+---
