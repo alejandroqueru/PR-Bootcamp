@@ -9,6 +9,7 @@ use soroban_sdk::{
 use crate::{
     distribution::{self, MAX_MEMBERS, TOTAL_BPS},
     events::{DistributionUpdated, TipCredited, TipReceived},
+    storage::test_access,
     Error, Member, PropinaJusta, PropinaJustaClient,
 };
 
@@ -403,6 +404,19 @@ fn el_retiro_requiere_la_firma_del_trabajador() {
     r.bote.withdraw(&r.salonera);
 
     assert_eq!(r.env.auths()[0].0, r.salonera);
+}
+
+#[test]
+fn retirar_borra_la_entrada_del_storage() {
+    let r = Restaurante::nuevo();
+    r.bote.tip(&r.cliente, &100);
+
+    r.bote.withdraw(&r.salonera);
+
+    let existe = r.env.as_contract(&r.bote.address, || {
+        test_access::has_balance_entry(&r.env, &r.salonera)
+    });
+    assert!(!existe);
 }
 
 #[test]

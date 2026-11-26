@@ -78,6 +78,22 @@ pub fn get_balance(env: &Env, member: &Address) -> i128 {
 pub fn set_balance(env: &Env, member: &Address, balance: i128) {
     let key = DataKey::Balance(member.clone());
     let storage = env.storage().persistent();
-    storage.set(&key, &balance);
-    storage.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+    if balance == 0 {
+        storage.remove(&key);
+    } else {
+        storage.set(&key, &balance);
+        storage.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod test_access {
+    use super::*;
+    use soroban_sdk::testutils::storage::Persistent as _;
+
+    pub fn has_balance_entry(env: &Env, member: &Address) -> bool {
+        env.storage()
+            .persistent()
+            .has(&DataKey::Balance(member.clone()))
+    }
 }
