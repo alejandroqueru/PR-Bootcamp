@@ -2,6 +2,12 @@
 
 Un contrato inteligente en Stellar que funciona como un **bote de propinas transparente**. El cliente deja la propina, el contrato la reparte en el momento según porcentajes públicos y cada trabajador la retira cuando quiere. **Nadie más puede tocar ese dinero, ni siquiera el dueño del negocio.**
 
+| | |
+|---|---|
+| **Red** | Stellar Testnet |
+| **Contrato** | [`CBQGKWLBNYAGV2UILPPTI3ADE7N2E7BIXA33OTVFGIZRGKLNZYA6RQ5A`](https://stellar.expert/explorer/testnet/contract/CBQGKWLBNYAGV2UILPPTI3ADE7N2E7BIXA33OTVFGIZRGKLNZYA6RQ5A) |
+| **Token de las propinas** | XLM nativo (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`) |
+
 ---
 
 ## El problema
@@ -201,6 +207,22 @@ stellar contract invoke --id $BOTE --source cliente --network testnet -- \
 stellar contract invoke --id $BOTE --source salonera --network testnet -- \
   withdraw --member salonera
 ```
+
+### Ya desplegado en testnet
+
+| | |
+|---|---|
+| Contrato | [`CBQGKWLBNYAGV2UILPPTI3ADE7N2E7BIXA33OTVFGIZRGKLNZYA6RQ5A`](https://stellar.expert/explorer/testnet/contract/CBQGKWLBNYAGV2UILPPTI3ADE7N2E7BIXA33OTVFGIZRGKLNZYA6RQ5A) |
+| Token | XLM nativo (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`) |
+
+En ese contrato se corrieron los pasos 4 a 7 de arriba:
+
+- El reparto quedó en salonera 70 % y cocinero 30 %.
+- El cliente dejó 1 XLM de propina: la salonera recibió 0,7 XLM y el cocinero 0,3 XLM.
+- La salonera retiró y su saldo quedó en 0.
+- Un segundo retiro de la salonera falla con `Error(Contract, #8)`.
+- Un retiro del negocio también falla con `Error(Contract, #8)`.
+- Una propina repartida entre 20 trabajadores (el máximo) también entra en los límites de una transacción.
 
 ---
 
