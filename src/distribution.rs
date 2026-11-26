@@ -35,13 +35,21 @@ pub fn validate(members: &Vec<Member>) -> Result<(), Error> {
 
 pub fn split(env: &Env, members: &Vec<Member>, amount: i128) -> Result<Vec<i128>, Error> {
     let mut shares = Vec::new(env);
+    let mut assigned: i128 = 0;
 
     for member in members.iter() {
         let share = amount
             .checked_mul(member.share_bps as i128)
             .ok_or(Error::Overflow)?
             / TOTAL_BPS as i128;
+        assigned = assigned.checked_add(share).ok_or(Error::Overflow)?;
         shares.push_back(share);
+    }
+
+    let remainder = amount - assigned;
+    if remainder > 0 {
+        let first = shares.get_unchecked(0);
+        shares.set(0, first + remainder);
     }
     Ok(shares)
 }
