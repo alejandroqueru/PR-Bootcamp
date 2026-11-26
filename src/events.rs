@@ -23,3 +23,11 @@ pub struct TipCredited {
     pub member: Address,
     pub amount: i128,
 }
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Withdrawn {
+    #[topic]
+    pub member: Address,
+    pub amount: i128,
+}
