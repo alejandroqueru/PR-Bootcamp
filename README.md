@@ -101,6 +101,7 @@ Los porcentajes se expresan en **basis points**, porque los contratos no tienen 
 | 7 | `DuplicateMember` | Alguien aparece dos veces. |
 | 8 | `NothingToWithdraw` | No hay saldo para retirar. |
 | 9 | `Overflow` | Un cálculo se desbordó. |
+| 10 | `NotInitialized` | Falta el admin o el token del constructor. |
 
 ### Eventos
 

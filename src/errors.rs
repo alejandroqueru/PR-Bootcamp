@@ -13,4 +13,5 @@ pub enum Error {
     DuplicateMember = 7,
     NothingToWithdraw = 8,
     Overflow = 9,
+    NotInitialized = 10,
 }

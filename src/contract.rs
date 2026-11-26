@@ -19,7 +19,7 @@ impl PropinaJusta {
     }
 
     pub fn set_distribution(env: Env, members: Vec<Member>) -> Result<(), Error> {
-        storage::get_admin(&env).require_auth();
+        storage::get_admin(&env)?.require_auth();
         distribution::validate(&members)?;
 
         storage::set_distribution(&env, &members);
@@ -37,7 +37,7 @@ impl PropinaJusta {
         let members = storage::get_distribution(&env).ok_or(Error::DistributionNotSet)?;
         let shares = distribution::split(&env, &members, amount)?;
 
-        token_client(&env).transfer(&from, env.current_contract_address(), &amount);
+        token_client(&env)?.transfer(&from, env.current_contract_address(), &amount);
 
         for (member, share) in members.iter().zip(shares.iter()) {
             credit(&env, &member.address, share)?;
@@ -62,7 +62,7 @@ impl PropinaJusta {
         }
 
         storage::set_balance(&env, &member, 0);
-        token_client(&env).transfer(&env.current_contract_address(), &member, &amount);
+        token_client(&env)?.transfer(&env.current_contract_address(), &member, &amount);
         storage::extend_instance_ttl(&env);
 
         Withdrawn { member, amount }.publish(&env);
@@ -81,17 +81,17 @@ impl PropinaJusta {
         storage::get_total_tipped(&env)
     }
 
-    pub fn admin(env: Env) -> Address {
+    pub fn admin(env: Env) -> Result<Address, Error> {
         storage::get_admin(&env)
     }
 
-    pub fn token(env: Env) -> Address {
+    pub fn token(env: Env) -> Result<Address, Error> {
         storage::get_token(&env)
     }
 }
 
-fn token_client(env: &Env) -> token::TokenClient<'_> {
-    token::TokenClient::new(env, &storage::get_token(env))
+fn token_client(env: &Env) -> Result<token::TokenClient<'_>, Error> {
+    Ok(token::TokenClient::new(env, &storage::get_token(env)?))
 }
 
 fn credit(env: &Env, member: &Address, amount: i128) -> Result<(), Error> {
