@@ -1,6 +1,12 @@
-use soroban_sdk::{contract, contractimpl, Address, Env, Vec};
+use soroban_sdk::{contract, contractimpl, token, Address, Env, Vec};
 
-use crate::{distribution, errors::Error, events::DistributionUpdated, storage, types::Member};
+use crate::{
+    distribution,
+    errors::Error,
+    events::{DistributionUpdated, TipCredited, TipReceived},
+    storage,
+    types::Member,
+};
 
 #[contract]
 pub struct PropinaJusta;
@@ -23,6 +29,30 @@ impl PropinaJusta {
         Ok(())
     }
 
+    pub fn tip(env: Env, from: Address, amount: i128) -> Result<(), Error> {
+        from.require_auth();
+        if amount <= 0 {
+            return Err(Error::InvalidAmount);
+        }
+        let members = storage::get_distribution(&env).ok_or(Error::DistributionNotSet)?;
+        let shares = distribution::split(&env, &members, amount)?;
+
+        token_client(&env).transfer(&from, env.current_contract_address(), &amount);
+
+        for (member, share) in members.iter().zip(shares.iter()) {
+            credit(&env, &member.address, share)?;
+        }
+
+        let total = storage::get_total_tipped(&env)
+            .checked_add(amount)
+            .ok_or(Error::Overflow)?;
+        storage::set_total_tipped(&env, total);
+        storage::extend_instance_ttl(&env);
+
+        TipReceived { from, amount }.publish(&env);
+        Ok(())
+    }
+
     pub fn distribution(env: Env) -> Vec<Member> {
         storage::get_distribution(&env).unwrap_or_else(|| Vec::new(&env))
     }
@@ -34,4 +64,25 @@ impl PropinaJusta {
     pub fn token(env: Env) -> Address {
         storage::get_token(&env)
     }
+}
+
+fn token_client(env: &Env) -> token::TokenClient<'_> {
+    token::TokenClient::new(env, &storage::get_token(env))
+}
+
+fn credit(env: &Env, member: &Address, amount: i128) -> Result<(), Error> {
+    if amount == 0 {
+        return Ok(());
+    }
+    let balance = storage::get_balance(env, member)
+        .checked_add(amount)
+        .ok_or(Error::Overflow)?;
+    storage::set_balance(env, member, balance);
+
+    TipCredited {
+        member: member.clone(),
+        amount,
+    }
+    .publish(env);
+    Ok(())
 }
