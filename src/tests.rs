@@ -4,7 +4,7 @@ use soroban_sdk::{
     vec, Address, Env, Vec,
 };
 
-use crate::{distribution::TOTAL_BPS, Member, PropinaJusta, PropinaJustaClient};
+use crate::{distribution::TOTAL_BPS, Error, Member, PropinaJusta, PropinaJustaClient};
 
 struct Restaurante {
     env: Env,
@@ -112,4 +112,67 @@ fn un_nuevo_reparto_reemplaza_al_anterior() {
     r.bote.set_distribution(&solo_salonera);
 
     assert_eq!(r.bote.distribution(), solo_salonera);
+}
+
+#[test]
+fn rechaza_un_reparto_vacio() {
+    let r = Restaurante::sin_reparto();
+
+    let resultado = r.bote.try_set_distribution(&Vec::new(&r.env));
+
+    assert_eq!(resultado, Err(Ok(Error::EmptyDistribution)));
+}
+
+#[test]
+fn rechaza_porcentajes_que_no_suman_100() {
+    let r = Restaurante::sin_reparto();
+    let suma_90 = vec![
+        &r.env,
+        miembro(&r.salonera, 5_000),
+        miembro(&r.cocinero, 4_000),
+    ];
+    let suma_110 = vec![
+        &r.env,
+        miembro(&r.salonera, 6_000),
+        miembro(&r.cocinero, 5_000),
+    ];
+
+    assert_eq!(
+        r.bote.try_set_distribution(&suma_90),
+        Err(Ok(Error::InvalidTotalShares))
+    );
+    assert_eq!(
+        r.bote.try_set_distribution(&suma_110),
+        Err(Ok(Error::InvalidTotalShares))
+    );
+}
+
+#[test]
+fn rechaza_un_trabajador_con_0_por_ciento() {
+    let r = Restaurante::sin_reparto();
+    let con_cero = vec![
+        &r.env,
+        miembro(&r.salonera, TOTAL_BPS),
+        miembro(&r.cocinero, 0),
+    ];
+
+    assert_eq!(
+        r.bote.try_set_distribution(&con_cero),
+        Err(Ok(Error::InvalidShare))
+    );
+}
+
+#[test]
+fn rechaza_un_trabajador_repetido() {
+    let r = Restaurante::sin_reparto();
+    let repetido = vec![
+        &r.env,
+        miembro(&r.salonera, 5_000),
+        miembro(&r.salonera, 5_000),
+    ];
+
+    assert_eq!(
+        r.bote.try_set_distribution(&repetido),
+        Err(Ok(Error::DuplicateMember))
+    );
 }
