@@ -15,9 +15,12 @@ pub fn validate(members: &Vec<Member>) -> Result<(), Error> {
     }
 
     let mut total_bps: u32 = 0;
-    for member in members.iter() {
+    for (index, member) in members.iter().enumerate() {
         if member.share_bps == 0 {
             return Err(Error::InvalidShare);
+        }
+        if appears_before(members, index as u32, &member) {
+            return Err(Error::DuplicateMember);
         }
         total_bps = total_bps
             .checked_add(member.share_bps)
@@ -28,4 +31,11 @@ pub fn validate(members: &Vec<Member>) -> Result<(), Error> {
         return Err(Error::InvalidTotalShares);
     }
     Ok(())
+}
+
+fn appears_before(members: &Vec<Member>, index: u32, member: &Member) -> bool {
+    members
+        .iter()
+        .take(index as usize)
+        .any(|previous| previous.address == member.address)
 }
