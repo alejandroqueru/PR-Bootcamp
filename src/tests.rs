@@ -1,11 +1,14 @@
+extern crate std;
+
 use soroban_sdk::{
-    testutils::Address as _,
+    testutils::{Address as _, Events as _},
     token::{StellarAssetClient, TokenClient},
-    vec, Address, Env, Vec,
+    vec, Address, Env, Event, Vec,
 };
 
 use crate::{
     distribution::{MAX_MEMBERS, TOTAL_BPS},
+    events::DistributionUpdated,
     Error, Member, PropinaJusta, PropinaJustaClient,
 };
 
@@ -209,4 +212,19 @@ fn un_reparto_invalido_no_borra_el_anterior() {
     let _ = r.bote.try_set_distribution(&Vec::new(&r.env));
 
     assert_eq!(r.bote.distribution(), r.reparto_base());
+}
+
+#[test]
+fn definir_el_reparto_publica_un_evento() {
+    let r = Restaurante::sin_reparto();
+
+    r.bote.set_distribution(&r.reparto_base());
+
+    assert_eq!(
+        r.env.events().all().filter_by_contract(&r.bote.address),
+        std::vec![DistributionUpdated {
+            members: r.reparto_base()
+        }
+        .to_xdr(&r.env, &r.bote.address)]
+    );
 }
