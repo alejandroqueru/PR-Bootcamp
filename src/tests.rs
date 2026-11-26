@@ -325,6 +325,15 @@ fn el_cliente_no_puede_dar_mas_de_lo_que_tiene() {
 }
 
 #[test]
+fn la_propina_requiere_la_firma_del_cliente() {
+    let r = Restaurante::nuevo();
+
+    r.bote.tip(&r.cliente, &100);
+
+    assert_eq!(r.env.auths()[0].0, r.cliente);
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
