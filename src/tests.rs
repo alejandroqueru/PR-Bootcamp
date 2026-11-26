@@ -1,10 +1,10 @@
 use soroban_sdk::{
     testutils::Address as _,
     token::{StellarAssetClient, TokenClient},
-    Address, Env,
+    vec, Address, Env, Vec,
 };
 
-use crate::{PropinaJusta, PropinaJustaClient};
+use crate::{distribution::TOTAL_BPS, Member, PropinaJusta, PropinaJustaClient};
 
 struct Restaurante {
     env: Env,
@@ -45,6 +45,28 @@ impl Restaurante {
             env,
         }
     }
+
+    fn nuevo() -> Self {
+        let r = Self::sin_reparto();
+        r.bote.set_distribution(&r.reparto_base());
+        r
+    }
+
+    fn reparto_base(&self) -> Vec<Member> {
+        vec![
+            &self.env,
+            miembro(&self.salonera, 5_000),
+            miembro(&self.cocinero, 3_000),
+            miembro(&self.bartender, 2_000),
+        ]
+    }
+}
+
+fn miembro(address: &Address, share_bps: u32) -> Member {
+    Member {
+        address: address.clone(),
+        share_bps,
+    }
 }
 
 #[test]
@@ -53,4 +75,41 @@ fn el_constructor_guarda_admin_y_token() {
 
     assert_eq!(r.bote.admin(), r.admin);
     assert_eq!(r.bote.token(), r.token.address);
+}
+
+#[test]
+fn el_admin_define_el_reparto() {
+    let r = Restaurante::sin_reparto();
+
+    r.bote.set_distribution(&r.reparto_base());
+
+    assert_eq!(r.bote.distribution(), r.reparto_base());
+}
+
+#[test]
+fn definir_el_reparto_requiere_la_firma_del_admin() {
+    let r = Restaurante::sin_reparto();
+
+    r.bote.set_distribution(&r.reparto_base());
+
+    assert_eq!(r.env.auths()[0].0, r.admin);
+}
+
+#[test]
+#[should_panic]
+fn sin_firma_del_admin_no_se_puede_cambiar_el_reparto() {
+    let r = Restaurante::sin_reparto();
+    r.env.mock_auths(&[]);
+
+    r.bote.set_distribution(&r.reparto_base());
+}
+
+#[test]
+fn un_nuevo_reparto_reemplaza_al_anterior() {
+    let r = Restaurante::nuevo();
+    let solo_salonera = vec![&r.env, miembro(&r.salonera, TOTAL_BPS)];
+
+    r.bote.set_distribution(&solo_salonera);
+
+    assert_eq!(r.bote.distribution(), solo_salonera);
 }
