@@ -95,6 +95,17 @@ fn el_constructor_guarda_admin_y_token() {
 }
 
 #[test]
+fn el_constructor_renueva_el_ttl_de_la_configuracion() {
+    let r = Restaurante::sin_reparto();
+
+    let ttl = r
+        .env
+        .as_contract(&r.bote.address, || test_access::instance_ttl(&r.env));
+
+    assert_eq!(ttl, test_access::EXPECTED_TTL);
+}
+
+#[test]
 fn el_admin_define_el_reparto() {
     let r = Restaurante::sin_reparto();
 

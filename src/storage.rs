@@ -88,9 +88,16 @@ pub fn set_balance(env: &Env, member: &Address, balance: i128) {
 
 #[cfg(test)]
 pub(crate) mod test_access {
-    use soroban_sdk::{testutils::storage::Persistent as _, Address, Env};
+    use soroban_sdk::{
+        testutils::storage::{Instance as _, Persistent as _},
+        Address, Env,
+    };
 
     use super::{DataKey, TTL_EXTEND_TO};
+
+    pub fn instance_ttl(env: &Env) -> u32 {
+        env.storage().instance().get_ttl()
+    }
 
     pub fn balance_ttl(env: &Env, member: &Address) -> u32 {
         env.storage()

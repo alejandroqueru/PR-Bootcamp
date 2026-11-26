@@ -16,6 +16,7 @@ impl PropinaJusta {
     pub fn __constructor(env: Env, admin: Address, token: Address) {
         storage::set_admin(&env, &admin);
         storage::set_token(&env, &token);
+        storage::extend_instance_ttl(&env);
     }
 
     pub fn set_distribution(env: Env, members: Vec<Member>) -> Result<(), Error> {

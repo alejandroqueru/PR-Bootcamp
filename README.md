@@ -125,7 +125,7 @@ src/
 ├── types.rs         ← Member
 ├── errors.rs        ← #[contracterror]
 ├── events.rs        ← #[contractevent]
-└── tests.rs         ← 37 tests
+└── tests.rs         ← 38 tests
 ```
 
 | Concepto de clase | Dónde se usa |
@@ -206,7 +206,7 @@ stellar contract invoke --id $BOTE --source salonera --network testnet -- \
 
 ## Pruebas
 
-Las 37 pruebas de [`src/tests.rs`](src/tests.rs), agrupadas por lo que el contrato promete:
+Las 38 pruebas de [`src/tests.rs`](src/tests.rs), agrupadas por lo que el contrato promete:
 
 **Configuración**
 
@@ -246,6 +246,7 @@ Las 37 pruebas de [`src/tests.rs`](src/tests.rs), agrupadas por lo que el contra
 
 - ✅ El admin no tiene saldo que retirar: el dinero de las propinas no es suyo.
 - ✅ Nadie puede retirar en nombre de un trabajador.
+- ✅ El constructor deja la configuración viva unos 30 días.
 - ✅ Los saldos quedan vivos unos 30 días y se renuevan con cada uso.
 
 **Eventos**
