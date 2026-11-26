@@ -246,6 +246,52 @@ fn el_dinero_pasa_del_cliente_al_contrato() {
 }
 
 #[test]
+fn varias_propinas_se_acumulan() {
+    let r = Restaurante::nuevo();
+
+    r.bote.tip(&r.cliente, &100);
+    r.bote.tip(&r.cliente, &200);
+
+    assert_eq!(r.bote.balance(&r.salonera), 150);
+    assert_eq!(r.bote.balance(&r.cocinero), 90);
+    assert_eq!(r.bote.balance(&r.bartender), 60);
+    assert_eq!(r.bote.total_tipped(), 300);
+}
+
+#[test]
+fn lo_que_sobra_por_redondeo_va_al_primer_trabajador() {
+    let r = Restaurante::sin_reparto();
+    r.bote.set_distribution(&vec![
+        &r.env,
+        miembro(&r.salonera, 3_334),
+        miembro(&r.cocinero, 3_333),
+        miembro(&r.bartender, 3_333),
+    ]);
+
+    r.bote.tip(&r.cliente, &10);
+
+    assert_eq!(r.bote.balance(&r.salonera), 4);
+    assert_eq!(r.bote.balance(&r.cocinero), 3);
+    assert_eq!(r.bote.balance(&r.bartender), 3);
+}
+
+#[test]
+fn nunca_se_pierde_ni_sobra_dinero() {
+    let r = Restaurante::nuevo();
+    let propinas = [1, 7, 13, 99, 101, 333];
+
+    for monto in propinas {
+        r.bote.tip(&r.cliente, &monto);
+    }
+
+    let total: i128 = propinas.iter().sum();
+    let acreditado =
+        r.bote.balance(&r.salonera) + r.bote.balance(&r.cocinero) + r.bote.balance(&r.bartender);
+    assert_eq!(acreditado, total);
+    assert_eq!(r.saldo_del_contrato(), total);
+}
+
+#[test]
 fn definir_el_reparto_publica_un_evento() {
     let r = Restaurante::sin_reparto();
 
