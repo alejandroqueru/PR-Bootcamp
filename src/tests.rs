@@ -230,6 +230,45 @@ fn definir_el_reparto_publica_un_evento() {
 }
 
 #[test]
+fn split_divide_exacto_cuando_no_hay_redondeo() {
+    let env = Env::default();
+    let reparto = vec![
+        &env,
+        miembro(&Address::generate(&env), 7_500),
+        miembro(&Address::generate(&env), 2_500),
+    ];
+
+    let partes = distribution::split(&env, &reparto, 1_000).unwrap();
+
+    assert_eq!(partes, vec![&env, 750, 250]);
+}
+
+#[test]
+fn split_de_una_propina_minima_se_la_da_al_primero() {
+    let env = Env::default();
+    let reparto = vec![
+        &env,
+        miembro(&Address::generate(&env), 5_000),
+        miembro(&Address::generate(&env), 5_000),
+    ];
+
+    let partes = distribution::split(&env, &reparto, 1).unwrap();
+
+    assert_eq!(partes, vec![&env, 1, 0]);
+}
+
+#[test]
+fn split_detecta_desbordes() {
+    let env = Env::default();
+    let reparto = vec![&env, miembro(&Address::generate(&env), TOTAL_BPS)];
+
+    assert_eq!(
+        distribution::split(&env, &reparto, i128::MAX),
+        Err(Error::Overflow)
+    );
+}
+
+#[test]
 fn validate_acepta_un_solo_trabajador_con_100_por_ciento() {
     let env = Env::default();
     let reparto = vec![&env, miembro(&Address::generate(&env), TOTAL_BPS)];
