@@ -12,6 +12,7 @@ enum DataKey {
     Admin,
     Token,
     Distribution,
+    TotalTipped,
     Balance(Address),
 }
 
@@ -51,6 +52,17 @@ pub fn set_distribution(env: &Env, members: &Vec<Member>) {
 
 pub fn get_distribution(env: &Env) -> Option<Vec<Member>> {
     env.storage().instance().get(&DataKey::Distribution)
+}
+
+pub fn set_total_tipped(env: &Env, total: i128) {
+    env.storage().instance().set(&DataKey::TotalTipped, &total);
+}
+
+pub fn get_total_tipped(env: &Env) -> i128 {
+    env.storage()
+        .instance()
+        .get(&DataKey::TotalTipped)
+        .unwrap_or(0)
 }
 
 pub fn get_balance(env: &Env, member: &Address) -> i128 {
