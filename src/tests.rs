@@ -81,6 +81,8 @@ fn el_constructor_guarda_admin_y_token() {
 
     assert_eq!(r.bote.admin(), r.admin);
     assert_eq!(r.bote.token(), r.token.address);
+    assert_eq!(r.bote.distribution().len(), 0);
+    assert_eq!(r.bote.total_tipped(), 0);
 }
 
 #[test]
